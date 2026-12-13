@@ -283,23 +283,35 @@
     showTyping();
 
     try {
-      const response = await puter.ai.chat(history, { model: 'gpt-5-nano' });
+      // Используем надежную и популярную модель (gpt-4o-mini)
+      const response = await puter.ai.chat(history, { model: 'gpt-4o-mini' });
       hideTyping();
 
-      // Puter возвращает объект; достаём текст
+      // Улучшенное извлечение текста
       let answer = '';
-      if (typeof response === 'string') answer = response;
-      else if (response?.message?.content) {
+      if (typeof response === 'string') {
+        answer = response;
+      } else if (response?.message?.content) {
         const c = response.message.content;
         answer = typeof c === 'string' ? c : (Array.isArray(c) ? c.map(p => p.text || '').join('') : '');
-      } else if (response?.text) answer = response.text;
-      else answer = JSON.stringify(response);
+      } else if (response?.text) {
+        answer = response.text;
+      } else {
+        answer = 'Не удалось распознать ответ. Попробуйте сформулировать вопрос иначе.';
+        console.error('Неизвестный формат ответа от Puter:', response);
+      }
 
       addMsg('ai', answer);
       history.push({ role: 'assistant', content: answer });
+      
     } catch (err) {
       hideTyping();
-      addMsg('ai', '⚠️ Ошибка: ' + (err?.message || err) + '\n\nВозможно, нужно войти в Puter (появится окно) — повторите запрос.');
+      
+      // Защита от вывода [object Object] при ошибке
+      const errorMessage = err?.message || (typeof err === 'object' ? JSON.stringify(err) : String(err));
+      
+      addMsg('ai', '⚠️ Ошибка: ' + errorMessage + '\n\nЕсли вы видите это впервые, возможно, нужно войти в Puter (должно появиться окно авторизации) — повторите запрос.');
+      console.error('Ошибка Puter.js:', err);
     } finally {
       busy = false;
       sendBtn.disabled = false;
