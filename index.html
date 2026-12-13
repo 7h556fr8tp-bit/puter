@@ -4,7 +4,6 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>AI Знаток — умный помощник</title>
-<script src="https://js.puter.com/v2/"></script>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -155,12 +154,6 @@
   .send-btn:hover:not(:disabled) { transform: scale(1.05); }
   .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-  .clear-btn {
-    background: none; border: none; color: #9a9ab0; font-size: 13px;
-    cursor: pointer; margin-left: 8px;
-  }
-  .clear-btn:hover { color: #fff; }
-
   @media (max-width: 600px) {
     .app { height: 100vh; border-radius: 0; max-width: 100%; }
     body { padding: 0; }
@@ -183,8 +176,7 @@
     <div class="msg ai">
       <div class="avatar">🧠</div>
       <div class="bubble">
-        <p>Привет! 👋 Я AI Знаток — могу помочь с наукой, историей, программированием, математикой, языками и любыми другими вопросами.</p>
-        <p>Спрашивай что угодно!</p>
+        <p>Привет! 👋 Я AI Знаток — свободный ИИ-помощник без регистрации. Готов ответить на любые вопросы.</p>
       </div>
     </div>
   </div>
@@ -209,8 +201,7 @@
   const suggestionsEl = document.getElementById('suggestions');
 
   const SYSTEM_PROMPT = `Ты — AI Знаток, эрудированный и дружелюбный помощник.
-Отвечай на русском языке (если вопрос задан на другом — отвечай на том же языке).
-Давай точные, полезные и структурированные ответы. Используй markdown, списки и примеры кода там, где это уместно.`;
+Отвечай на русском языке. Давай точные, полезные и структурированные ответы. Используй markdown, списки и примеры кода там, где это уместно.`;
 
   let history = [{ role: 'system', content: SYSTEM_PROMPT }];
   let busy = false;
@@ -283,35 +274,50 @@
     showTyping();
 
     try {
-      // Используем надежную и популярную модель (gpt-4o-mini)
-      const response = await puter.ai.chat(history, { model: 'gpt-4o-mini' });
+      // Используем KeylessAI (резервный вариант: Pollinations AI)
+      let response = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'gpt-4o-mini',
+          messages: history
+        })
+      });
+
+      if (!response.ok) {
+        // Переключение на резервный сервис
+        response = await fetch('https://text.pollinations.ai/openai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'openai',
+            messages: history
+          })
+        });
+      }
+
+      if (!response.ok) throw new Error('Не удалось подключиться к бесплатным API. Попробуйте позже.');
+
+      const data = await response.json();
       hideTyping();
 
-      // Улучшенное извлечение текста
       let answer = '';
-      if (typeof response === 'string') {
-        answer = response;
-      } else if (response?.message?.content) {
-        const c = response.message.content;
-        answer = typeof c === 'string' ? c : (Array.isArray(c) ? c.map(p => p.text || '').join('') : '');
-      } else if (response?.text) {
-        answer = response.text;
-      } else {
-        answer = 'Не удалось распознать ответ. Попробуйте сформулировать вопрос иначе.';
-        console.error('Неизвестный формат ответа от Puter:', response);
+      if (data?.choices?.[0]?.message?.content) {
+        answer = data.choices[0].message.content;
+      } else if (data?.choices?.[0]?.message) {
+        const content = data.choices[0].message;
+        answer = typeof content === 'string' ? content : (Array.isArray(content) ? content.map(c => c.text || '').join('') : '');
       }
+
+      if (!answer) answer = 'Пустой ответ от сервера. Попробуйте переформулировать вопрос.';
 
       addMsg('ai', answer);
       history.push({ role: 'assistant', content: answer });
-      
     } catch (err) {
       hideTyping();
-      
-      // Защита от вывода [object Object] при ошибке
-      const errorMessage = err?.message || (typeof err === 'object' ? JSON.stringify(err) : String(err));
-      
-      addMsg('ai', '⚠️ Ошибка: ' + errorMessage + '\n\nЕсли вы видите это впервые, возможно, нужно войти в Puter (должно появиться окно авторизации) — повторите запрос.');
-      console.error('Ошибка Puter.js:', err);
+      const errorMessage = err?.message || 'Ошибка сети';
+      addMsg('ai', '⚠️ Ошибка: ' + errorMessage + '\n\nПопробуйте ещё раз.');
+      console.error('Сетевая ошибка:', err);
     } finally {
       busy = false;
       sendBtn.disabled = false;
