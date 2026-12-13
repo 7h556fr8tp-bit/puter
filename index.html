@@ -247,6 +247,7 @@
     chatEl.appendChild(msg);
     chatEl.scrollTop = chatEl.scrollHeight;
   }
+  
   function hideTyping() {
     const t = document.getElementById('typing');
     if (t) t.remove();
@@ -273,20 +274,12 @@
 
     showTyping();
 
-    try {
-      // Используем KeylessAI (резервный вариант: Pollinations AI)
-      let response = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          model: 'gpt-4o-mini',
-          messages: history
-        })
-      });
+    let answer = '';
 
-      if (!response.ok) {
-        // Переключение на резервный сервис
-        response = await fetch('https://text.pollinations.ai/openai', {
+    try {
+      // --- ПОПЫТКА 1: Официальный API Pollinations (самый стабильный) ---
+      try {
+        const response1 = await fetch('https://text.pollinations.ai/openai', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -294,30 +287,48 @@
             messages: history
           })
         });
+        
+        if (response1.ok) {
+          const data = await response1.json();
+          answer = data?.choices?.[0]?.message?.content || data?.text || '';
+        }
+      } catch (e) {
+        console.warn('Pollinations API не ответил, пробуем резерв...', e);
       }
 
-      if (!response.ok) throw new Error('Не удалось подключиться к бесплатным API. Попробуйте позже.');
+      // --- ПОПЫТКА 2: Резервный API (если первый упал) ---
+      if (!answer) {
+        const response2 = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
+          method: 'POST',
+          headers: { 
+            'Content-Type': 'application/json',
+            'Accept': 'application/json'
+          },
+          body: JSON.stringify({
+            model: 'gpt-4o-mini',
+            messages: history
+          })
+        });
 
-      const data = await response.json();
+        if (response2.ok) {
+          const data2 = await response2.json();
+          answer = data2?.choices?.[0]?.message?.content || '';
+        }
+      }
+
+      if (!answer) {
+        throw new Error('Серверы временно не отвечают. Возможно, требуется включить VPN.');
+      }
+
       hideTyping();
-
-      let answer = '';
-      if (data?.choices?.[0]?.message?.content) {
-        answer = data.choices[0].message.content;
-      } else if (data?.choices?.[0]?.message) {
-        const content = data.choices[0].message;
-        answer = typeof content === 'string' ? content : (Array.isArray(content) ? content.map(c => c.text || '').join('') : '');
-      }
-
-      if (!answer) answer = 'Пустой ответ от сервера. Попробуйте переформулировать вопрос.';
-
       addMsg('ai', answer);
       history.push({ role: 'assistant', content: answer });
+      
     } catch (err) {
       hideTyping();
-      const errorMessage = err?.message || 'Ошибка сети';
-      addMsg('ai', '⚠️ Ошибка: ' + errorMessage + '\n\nПопробуйте ещё раз.');
-      console.error('Сетевая ошибка:', err);
+      const errorMessage = err?.message || 'Неизвестная ошибка сети';
+      addMsg('ai', `⚠️ **Ошибка сети:** ${errorMessage}\n\nПопробуйте отключить блокировщик рекламы (AdBlock) или включить VPN, так как провайдер может блокировать бесплатные ИИ-сервисы.`);
+      console.error('Детали ошибки:', err);
     } finally {
       busy = false;
       sendBtn.disabled = false;
