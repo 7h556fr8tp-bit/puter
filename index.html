@@ -3,45 +3,31 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>AI Знаток — умный помощник</title>
+<title>AI Знаток — Бесплатный ИИ без ключей</title>
 <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
-    min-height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    padding: 16px;
-    color: #eaeaea;
+    min-height: 100vh; display: flex; justify-content: center; align-items: center;
+    padding: 16px; color: #eaeaea;
   }
   .app {
-    width: 100%;
-    max-width: 900px;
-    height: 92vh;
-    background: rgba(20, 20, 35, 0.85);
-    backdrop-filter: blur(20px);
-    border-radius: 24px;
-    border: 1px solid rgba(255,255,255,0.08);
+    width: 100%; max-width: 900px; height: 92vh;
+    background: rgba(20, 20, 35, 0.85); backdrop-filter: blur(20px);
+    border-radius: 24px; border: 1px solid rgba(255,255,255,0.08);
     box-shadow: 0 20px 60px rgba(0,0,0,0.5);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
+    display: flex; flex-direction: column; overflow: hidden;
   }
   header {
-    padding: 20px 24px;
-    border-bottom: 1px solid rgba(255,255,255,0.08);
-    display: flex;
-    align-items: center;
-    gap: 12px;
+    padding: 20px 24px; border-bottom: 1px solid rgba(255,255,255,0.08);
+    display: flex; align-items: center; gap: 12px;
   }
   .logo {
     width: 42px; height: 42px; border-radius: 12px;
     background: linear-gradient(135deg, #667eea, #764ba2);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 22px;
+    display: flex; align-items: center; justify-content: center; font-size: 22px;
   }
   header h1 { font-size: 18px; font-weight: 600; }
   header p { font-size: 13px; color: #9a9ab0; margin-top: 2px; }
@@ -55,21 +41,13 @@
     background: #4cd964; box-shadow: 0 0 8px #4cd964;
   }
   .chat {
-    flex: 1;
-    overflow-y: auto;
-    padding: 24px;
-    display: flex;
-    flex-direction: column;
-    gap: 18px;
-    scroll-behavior: smooth;
+    flex: 1; overflow-y: auto; padding: 24px;
+    display: flex; flex-direction: column; gap: 18px; scroll-behavior: smooth;
   }
   .chat::-webkit-scrollbar { width: 6px; }
   .chat::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 3px; }
-
-  .msg {
-    display: flex; gap: 12px; max-width: 90%;
-    animation: fadeIn 0.3s ease;
-  }
+  
+  .msg { display: flex; gap: 12px; max-width: 90%; animation: fadeIn 0.3s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
   .msg.user { align-self: flex-end; flex-direction: row-reverse; }
   .avatar {
@@ -78,82 +56,52 @@
   }
   .msg.ai .avatar { background: linear-gradient(135deg, #667eea, #764ba2); }
   .msg.user .avatar { background: linear-gradient(135deg, #f093fb, #f5576c); }
-
+  
   .bubble {
-    padding: 12px 16px; border-radius: 14px;
-    font-size: 15px; line-height: 1.55;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.06);
-    overflow-wrap: break-word;
-    word-wrap: break-word;
+    padding: 12px 16px; border-radius: 14px; font-size: 15px; line-height: 1.55;
+    background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.06);
+    overflow-wrap: break-word; word-wrap: break-word;
   }
-  .msg.user .bubble {
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    border: none;
-  }
+  .msg.user .bubble { background: linear-gradient(135deg, #667eea, #764ba2); border: none; }
   .bubble p { margin: 0 0 8px; }
   .bubble p:last-child { margin-bottom: 0; }
-  .bubble pre {
-    background: rgba(0,0,0,0.4); padding: 12px; border-radius: 10px;
-    overflow-x: auto; margin: 8px 0; font-size: 13px;
-  }
-  .bubble code {
-    background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 5px;
-    font-size: 13px; font-family: "Courier New", monospace;
-  }
+  .bubble pre { background: rgba(0,0,0,0.4); padding: 12px; border-radius: 10px; overflow-x: auto; margin: 8px 0; font-size: 13px; }
+  .bubble code { background: rgba(0,0,0,0.4); padding: 2px 6px; border-radius: 5px; font-size: 13px; font-family: "Courier New", monospace; }
   .bubble pre code { padding: 0; background: none; }
   .bubble ul, .bubble ol { padding-left: 22px; margin: 8px 0; }
   .bubble a { color: #8ab4ff; }
-
-  .typing span {
-    display: inline-block; width: 6px; height: 6px; margin-right: 4px;
-    background: #888; border-radius: 50%; animation: blink 1.2s infinite;
-  }
+  
+  .typing span { display: inline-block; width: 6px; height: 6px; margin-right: 4px; background: #888; border-radius: 50%; animation: blink 1.2s infinite; }
   .typing span:nth-child(2) { animation-delay: 0.2s; }
   .typing span:nth-child(3) { animation-delay: 0.4s; }
   @keyframes blink { 0%,80%,100%{opacity:.3} 40%{opacity:1} }
-
-  .suggestions {
-    display: flex; gap: 8px; padding: 0 24px 12px; flex-wrap: wrap;
-  }
+  
+  .suggestions { display: flex; gap: 8px; padding: 0 24px 12px; flex-wrap: wrap; }
   .suggestion {
-    padding: 8px 14px; font-size: 13px;
-    background: rgba(255,255,255,0.05);
-    border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 20px; cursor: pointer;
+    padding: 8px 14px; font-size: 13px; background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; cursor: pointer;
     transition: all 0.2s; color: #ccc;
   }
-  .suggestion:hover {
-    background: rgba(102, 126, 234, 0.25);
-    border-color: #667eea; color: #fff;
-  }
-
-  .input-area {
-    padding: 16px 24px 20px;
-    border-top: 1px solid rgba(255,255,255,0.08);
-    display: flex; gap: 10px; align-items: flex-end;
-  }
+  .suggestion:hover { background: rgba(102, 126, 234, 0.25); border-color: #667eea; color: #fff; }
+  
+  .input-area { padding: 16px 24px 20px; border-top: 1px solid rgba(255,255,255,0.08); display: flex; gap: 10px; align-items: flex-end; }
   textarea {
     flex: 1; resize: none; max-height: 160px; min-height: 44px;
-    padding: 12px 16px; border-radius: 14px;
-    background: rgba(255,255,255,0.06);
-    border: 1px solid rgba(255,255,255,0.1);
-    color: #fff; font-family: inherit; font-size: 15px;
-    line-height: 1.4; outline: none;
-    transition: border 0.2s;
+    padding: 12px 16px; border-radius: 14px; background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1); color: #fff; font-family: inherit; font-size: 15px;
+    line-height: 1.4; outline: none; transition: border 0.2s;
   }
   textarea:focus { border-color: #667eea; }
   textarea::placeholder { color: #6a6a80; }
   .send-btn {
     width: 44px; height: 44px; border-radius: 12px; border: none;
-    background: linear-gradient(135deg, #667eea, #764ba2);
-    color: #fff; font-size: 20px; cursor: pointer;
-    display: flex; align-items: center; justify-content: center;
+    background: linear-gradient(135deg, #667eea, #764ba2); color: #fff; font-size: 20px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center;
     transition: transform 0.15s, opacity 0.2s;
   }
   .send-btn:hover:not(:disabled) { transform: scale(1.05); }
   .send-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-
+  
   @media (max-width: 600px) {
     .app { height: 100vh; border-radius: 0; max-width: 100%; }
     body { padding: 0; }
@@ -167,16 +115,17 @@
     <div class="logo">🧠</div>
     <div>
       <h1>AI Знаток</h1>
-      <p>Умный помощник по любым вопросам</p>
+      <p>Бесплатный ИИ без ключей и регистрации</p>
     </div>
-    <div class="status">Онлайн</div>
+    <div class="status" id="statusBadge">Онлайн</div>
   </header>
 
   <div class="chat" id="chat">
     <div class="msg ai">
       <div class="avatar">🧠</div>
       <div class="bubble">
-        <p>Привет! 👋 Я AI Знаток — свободный ИИ-помощник без регистрации. Готов ответить на любые вопросы.</p>
+        <p>Привет! 👋 Я AI Знаток. Работаю полностью бесплатно, без API-ключей, регистраций и карт.</p>
+        <p>Просто напиши свой вопрос внизу!</p>
       </div>
     </div>
   </div>
@@ -199,9 +148,9 @@
   const inputEl = document.getElementById('input');
   const sendBtn = document.getElementById('send');
   const suggestionsEl = document.getElementById('suggestions');
+  const statusBadge = document.getElementById('statusBadge');
 
-  const SYSTEM_PROMPT = `Ты — AI Знаток, эрудированный и дружелюбный помощник.
-Отвечай на русском языке. Давай точные, полезные и структурированные ответы. Используй markdown, списки и примеры кода там, где это уместно.`;
+  const SYSTEM_PROMPT = `Ты — AI Знаток, эрудированный и дружелюбный помощник. Отвечай на русском языке. Давай точные, полезные и структурированные ответы. Используй markdown, списки и примеры кода.`;
 
   let history = [{ role: 'system', content: SYSTEM_PROMPT }];
   let busy = false;
@@ -226,11 +175,8 @@
     avatar.textContent = role === 'user' ? '👤' : '🧠';
     const bubble = document.createElement('div');
     bubble.className = 'bubble';
-    if (role === 'user') {
-      bubble.textContent = text;
-    } else {
-      bubble.innerHTML = marked.parse(text || '');
-    }
+    if (role === 'user') bubble.textContent = text;
+    else bubble.innerHTML = marked.parse(text || '');
     msg.appendChild(avatar);
     msg.appendChild(bubble);
     chatEl.appendChild(msg);
@@ -242,8 +188,7 @@
     const msg = document.createElement('div');
     msg.className = 'msg ai';
     msg.id = 'typing';
-    msg.innerHTML = `<div class="avatar">🧠</div>
-      <div class="bubble typing"><span></span><span></span><span></span></div>`;
+    msg.innerHTML = `<div class="avatar">🧠</div><div class="bubble typing"><span></span><span></span><span></span></div>`;
     chatEl.appendChild(msg);
     chatEl.scrollTop = chatEl.scrollHeight;
   }
@@ -258,6 +203,47 @@
     sendMessage();
   }
 
+  // Универсальная функция запроса без API-ключей
+  async function fetchFreeAI(messages) {
+    const payload = { model: 'openai', messages: messages };
+    
+    // УРОВЕНЬ 1: Прямой запрос к Pollinations AI
+    try {
+      const res = await fetch('https://text.pollinations.ai/openai', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.choices?.[0]?.message?.content) return data.choices[0].message.content;
+      }
+    } catch (e) { console.warn('Уровень 1 (прямой) не сработал.'); }
+
+    // УРОВЕНЬ 2: Через бесплатный CORS-прокси (обходит блокировки)
+    try {
+      const proxyUrl = 'https://api.allorigins.win/raw?url=' + encodeURIComponent('https://text.pollinations.ai/openai');
+      const res = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.choices?.[0]?.message?.content) return data.choices[0].message.content;
+      }
+    } catch (e) { console.warn('Уровень 2 (прокси) не сработал.'); }
+
+    // УРОВЕНЬ 3: Упрощенный GET-запрос (последний шанс)
+    try {
+      const lastUserMsg = messages[messages.length - 1].content;
+      const res = await fetch(`https://text.pollinations.ai/${encodeURIComponent(lastUserMsg)}`);
+      if (res.ok) return await res.text();
+    } catch (e) { console.warn('Уровень 3 (GET) не сработал.'); }
+
+    throw new Error('Не удалось установить соединение. Проверьте интернет или включите VPN.');
+  }
+
   async function sendMessage() {
     if (busy) return;
     const text = inputEl.value.trim();
@@ -266,6 +252,9 @@
     busy = true;
     sendBtn.disabled = true;
     suggestionsEl.style.display = 'none';
+    statusBadge.textContent = 'Думает...';
+    statusBadge.style.color = '#f5a623';
+    statusBadge.style.background = 'rgba(245, 166, 35, 0.15)';
 
     addMsg('user', text);
     history.push({ role: 'user', content: text });
@@ -274,65 +263,23 @@
 
     showTyping();
 
-    let answer = '';
-
     try {
-      // --- ПОПЫТКА 1: Официальный API Pollinations (самый стабильный) ---
-      try {
-        const response1 = await fetch('https://text.pollinations.ai/openai', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            model: 'openai',
-            messages: history
-          })
-        });
-        
-        if (response1.ok) {
-          const data = await response1.json();
-          answer = data?.choices?.[0]?.message?.content || data?.text || '';
-        }
-      } catch (e) {
-        console.warn('Pollinations API не ответил, пробуем резерв...', e);
-      }
-
-      // --- ПОПЫТКА 2: Резервный API (если первый упал) ---
-      if (!answer) {
-        const response2 = await fetch('https://keylessai.thryx.workers.dev/v1/chat/completions', {
-          method: 'POST',
-          headers: { 
-            'Content-Type': 'application/json',
-            'Accept': 'application/json'
-          },
-          body: JSON.stringify({
-            model: 'gpt-4o-mini',
-            messages: history
-          })
-        });
-
-        if (response2.ok) {
-          const data2 = await response2.json();
-          answer = data2?.choices?.[0]?.message?.content || '';
-        }
-      }
-
-      if (!answer) {
-        throw new Error('Серверы временно не отвечают. Возможно, требуется включить VPN.');
-      }
-
+      const answer = await fetchFreeAI(history);
+      
       hideTyping();
       addMsg('ai', answer);
       history.push({ role: 'assistant', content: answer });
       
     } catch (err) {
       hideTyping();
-      const errorMessage = err?.message || 'Неизвестная ошибка сети';
-      addMsg('ai', `⚠️ **Ошибка сети:** ${errorMessage}\n\nПопробуйте отключить блокировщик рекламы (AdBlock) или включить VPN, так как провайдер может блокировать бесплатные ИИ-сервисы.`);
-      console.error('Детали ошибки:', err);
+      addMsg('ai', `⚠️ **Ошибка:** ${err.message}\n\nПопробуйте отправить запрос еще раз через 10 секунд. Бесплатные серверы иногда перегружены.`);
     } finally {
       busy = false;
       sendBtn.disabled = false;
       inputEl.focus();
+      statusBadge.textContent = 'Онлайн';
+      statusBadge.style.color = '#4cd964';
+      statusBadge.style.background = 'rgba(76, 217, 100, 0.15)';
     }
   }
 </script>
